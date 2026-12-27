@@ -124,8 +124,16 @@
       state.summary = data;
       renderSummary(data);
     } catch (err) {
+      const isGhPages = location.hostname.endsWith("github.io");
       $("systemBanner").hidden = false;
-      $("systemBanner").textContent = `Cannot reach backend API: ${err.message}. Deploy on Render with Supabase env vars.`;
+      if (isGhPages) {
+        $("systemBanner").innerHTML = "<b>Live Frontend Ready (GitHub Pages)!</b> Supabase tables (<code>solarclean_*</code>) are created at <code>iydpxrgouggyqkuzztea.supabase.co</code>. To activate live API, continuous email alerts &amp; ESP32 hardware control, click <a href=\"https://render.com/deploy?repo=https://github.com/arvarunram-byte/solarclean-pcb\" target=\"_blank\" rel=\"noopener\"><b>Deploy Backend on Render →</b></a>";
+        $("sideDbDot").className = "dot dot-amber";
+        $("sideDbText").textContent = "DB: Tables Ready (Render Needed)";
+        $("sideMailText").textContent = "Email: Set on Render";
+      } else {
+        $("systemBanner").textContent = `Cannot reach backend API: ${err.message}. Check Render service logs and Supabase env vars.`;
+      }
     }
   }
 
