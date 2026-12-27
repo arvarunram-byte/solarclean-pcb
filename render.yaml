@@ -12,7 +12,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: SUPABASE_URL
-        sync: false
+        value: https://iydpxrgouggyqkuzztea.supabase.co
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
       - key: DEVICE_API_KEY
