@@ -31,8 +31,8 @@
 const char* WIFI_SSID       = "YOUR_WIFI_NAME";
 const char* WIFI_PASSWORD   = "YOUR_WIFI_PASSWORD";
 
-// Your Render live URL (NO trailing slash!)
-const char* API_BASE_URL    = "https://solarclean-pcb.onrender.com";
+// Live HTTPS Backend URL (already active on Supabase Edge Functions — NO trailing slash!)
+const char* API_BASE_URL    = "https://iydpxrgouggyqkuzztea.supabase.co/functions/v1/solarclean-api";
 
 // Must EXACTLY match DEVICE_API_KEY in Render Environment Variables
 const char* DEVICE_API_KEY  = "PASTE_YOUR_RENDER_DEVICE_API_KEY";
