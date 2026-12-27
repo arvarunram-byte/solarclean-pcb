@@ -4,7 +4,7 @@
 -- =====================================================================
 
 -- 1. Live System Configuration (single row id = 1)
-create table if not exists public.device_config (
+create table if not exists public.solarclean_device_config (
   id integer primary key default 1 check (id = 1),
   updated_at timestamptz not null default now(),
   device_name text not null default 'SolarClean-ESP32-01',
@@ -20,12 +20,12 @@ create table if not exists public.device_config (
   last_email_sent_at timestamptz
 );
 
-insert into public.device_config (id)
+insert into public.solarclean_device_config (id)
 values (1)
 on conflict (id) do nothing;
 
 -- 2. Real Hardware Sensor Telemetry Readings (sent by ESP32 via Render API)
-create table if not exists public.sensor_logs (
+create table if not exists public.solarclean_sensor_logs (
   id bigserial primary key,
   created_at timestamptz not null default now(),
   device_id text not null default 'ESP32-01',
@@ -41,11 +41,11 @@ create table if not exists public.sensor_logs (
   wifi_rssi integer
 );
 
-create index if not exists idx_sensor_logs_created_at
-  on public.sensor_logs (created_at desc);
+create index if not exists idx_solarclean_sensor_logs_created_at
+  on public.solarclean_sensor_logs (created_at desc);
 
 -- 3. Real Wiper Cleaning Events (recorded after physical sweep completes)
-create table if not exists public.cleaning_events (
+create table if not exists public.solarclean_cleaning_events (
   id bigserial primary key,
   created_at timestamptz not null default now(),
   device_id text not null default 'ESP32-01',
@@ -56,11 +56,11 @@ create table if not exists public.cleaning_events (
   status text not null default 'COMPLETED' check (status in ('COMPLETED', 'ABORTED_RAIN', 'TIMEOUT_ERROR'))
 );
 
-create index if not exists idx_cleaning_events_created_at
-  on public.cleaning_events (created_at desc);
+create index if not exists idx_solarclean_cleaning_events_created_at
+  on public.solarclean_cleaning_events (created_at desc);
 
 -- 4. Continuous Email Delivery Log
-create table if not exists public.email_logs (
+create table if not exists public.solarclean_email_logs (
   id bigserial primary key,
   created_at timestamptz not null default now(),
   recipient_email text not null,
@@ -71,11 +71,11 @@ create table if not exists public.email_logs (
   error_message text
 );
 
-create index if not exists idx_email_logs_created_at
-  on public.email_logs (created_at desc);
+create index if not exists idx_solarclean_email_logs_created_at
+  on public.solarclean_email_logs (created_at desc);
 
 -- 5. Remote Command Queue (Phone/Laptop -> Render -> ESP32)
-create table if not exists public.device_commands (
+create table if not exists public.solarclean_device_commands (
   id bigserial primary key,
   created_at timestamptz not null default now(),
   device_id text not null default 'ESP32-01',
@@ -85,12 +85,12 @@ create table if not exists public.device_commands (
   note text
 );
 
-create index if not exists idx_device_commands_status
-  on public.device_commands (status, created_at asc);
+create index if not exists idx_solarclean_device_commands_status
+  on public.solarclean_device_commands (status, created_at asc);
 
 -- Security: Enable Row Level Security (Render backend uses SUPABASE_SERVICE_ROLE_KEY)
-alter table public.device_config enable row level security;
-alter table public.sensor_logs enable row level security;
-alter table public.cleaning_events enable row level security;
-alter table public.email_logs enable row level security;
-alter table public.device_commands enable row level security;
+alter table public.solarclean_device_config enable row level security;
+alter table public.solarclean_sensor_logs enable row level security;
+alter table public.solarclean_cleaning_events enable row level security;
+alter table public.solarclean_email_logs enable row level security;
+alter table public.solarclean_device_commands enable row level security;
