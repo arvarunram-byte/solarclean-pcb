@@ -1,0 +1,16 @@
+{
+  "name": "SolarClean PCB Live",
+  "short_name": "SolarClean",
+  "description": "Real-time Solar PCB Dust Cleaner powered by ESP32, Supabase & Render",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%230f172a'/%3E%3Ccircle cx='64' cy='40' r='17' fill='%23f59e0b'/%3E%3Cpath d='M22 70h84l-10 34H32L22 70z' fill='%230284c7' stroke='%23e2e8f0' stroke-width='4'/%3E%3Cpath d='M44 70l-4 34M84 70l4 34M26 87h76' stroke='%2393c5fd' stroke-width='3'/%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}
