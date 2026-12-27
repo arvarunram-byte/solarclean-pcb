@@ -1,0 +1,19 @@
+# Secrets & Environment
+.env
+.env.local
+*.local
+
+# Dependencies
+node_modules/
+
+# KiCad temp/backup files & generated gerbers
+kicad/*-backups/
+kicad/*.kicad_prl
+kicad/fp-info-cache
+kicad/*.bak
+kicad/gerbers/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
