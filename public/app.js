@@ -24,6 +24,10 @@
     hardware: ["KiCad & ESP32", "KiCad 9/10 PCB files, ESP32 pin map & Render API"]
   };
 
+  const EDGE_API_BASE = "https://iydpxrgouggyqkuzztea.supabase.co/functions/v1/solarclean-api";
+  const API_BASE = location.hostname.endsWith("github.io") || location.protocol === "file:" ? EDGE_API_BASE : "";
+  const apiUrl = path => `${API_BASE}${path}`;
+
   const state = {
     summary: null,
     activeDbTab: "sensor",
@@ -118,22 +122,14 @@
   // ===================== LIVE API FETCH =====================
   async function loadSummary() {
     try {
-      const res = await fetch("/api/dashboard/summary");
+      const res = await fetch(apiUrl("/api/dashboard/summary"));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "API error");
       state.summary = data;
       renderSummary(data);
     } catch (err) {
-      const isGhPages = location.hostname.endsWith("github.io");
       $("systemBanner").hidden = false;
-      if (isGhPages) {
-        $("systemBanner").innerHTML = "<b>Live Frontend Ready (GitHub Pages)!</b> Supabase tables (<code>solarclean_*</code>) are created at <code>iydpxrgouggyqkuzztea.supabase.co</code>. To activate live API, continuous email alerts &amp; ESP32 hardware control, click <a href=\"https://render.com/deploy?repo=https://github.com/arvarunram-byte/solarclean-pcb\" target=\"_blank\" rel=\"noopener\"><b>Deploy Backend on Render →</b></a>";
-        $("sideDbDot").className = "dot dot-amber";
-        $("sideDbText").textContent = "DB: Tables Ready (Render Needed)";
-        $("sideMailText").textContent = "Email: Set on Render";
-      } else {
-        $("systemBanner").textContent = `Cannot reach backend API: ${err.message}. Check Render service logs and Supabase env vars.`;
-      }
+      $("systemBanner").textContent = `Cannot reach live backend API: ${err.message}.`;
     }
   }
 
@@ -326,7 +322,7 @@
       notify_rain: $("emRain").checked
     };
     try {
-      const res = await fetch("/api/config", { method: "PUT", headers: adminHeaders(), body: JSON.stringify(payload) });
+      const res = await fetch(apiUrl("/api/config"), { method: "PUT", headers: adminHeaders(), body: JSON.stringify(payload) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Save failed");
       toast("Settings saved to Supabase!", "ok");
@@ -339,7 +335,7 @@
 
   async function sendDeviceCommand(command) {
     try {
-      const res = await fetch("/api/device/command", {
+      const res = await fetch(apiUrl("/api/device/command"), {
         method: "POST",
         headers: adminHeaders(),
         body: JSON.stringify({ command })
@@ -355,7 +351,7 @@
 
   async function sendTestEmail() {
     try {
-      const res = await fetch("/api/alerts/test", {
+      const res = await fetch(apiUrl("/api/alerts/test"), {
         method: "POST",
         headers: adminHeaders(),
         body: JSON.stringify({ recipient_email: $("emRecipient").value.trim() })
@@ -375,7 +371,7 @@
   // ===================== TABLES =====================
   async function loadEmailLogs() {
     try {
-      const res = await fetch("/api/logs?type=email&limit=40");
+      const res = await fetch(apiUrl("/api/logs?type=email&limit=40"));
       const data = await res.json();
       if (!res.ok) {
         $("emailLogBody").innerHTML = `<tr><td colspan="7" class="empty-cell">${esc(data.error)}</td></tr>`;
@@ -412,7 +408,7 @@
     body.innerHTML = `<tr><td colspan="${cols.length}" class="empty-cell">Loading real rows from Supabase...</td></tr>`;
 
     try {
-      const res = await fetch(`/api/logs?type=${type}&limit=60`);
+      const res = await fetch(apiUrl(`/api/logs?type=${type}&limit=60`));
       const data = await res.json();
       if (!res.ok) {
         body.innerHTML = `<tr><td colspan="${cols.length}" class="empty-cell">${esc(data.error)}</td></tr>`;
@@ -466,6 +462,8 @@
     hydrateIcons();
     buildSolarCells();
     bindEvents();
+    const csvBtn = document.querySelector('a[href="/api/export/csv"]');
+    if (csvBtn) csvBtn.href = apiUrl("/api/export/csv");
     applyTheme(localStorage.getItem("solarclean_theme") || "light");
     loadSummary();
     setInterval(loadSummary, 5000);
