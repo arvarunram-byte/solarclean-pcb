@@ -124,14 +124,14 @@ function requireAdminPinIfSet(req, res, next) {
 async function getConfig() {
   if (!supabase) return null;
   const { data, error } = await supabase
-    .from("device_config")
+    .from("solarclean_device_config")
     .select("*")
     .eq("id", 1)
     .maybeSingle();
   if (error) throw error;
   if (!data) {
     const { data: inserted, error: insErr } = await supabase
-      .from("device_config")
+      .from("solarclean_device_config")
       .insert({
         id: 1,
         recipient_email: ALERT_TO_DEFAULT || ""
@@ -147,7 +147,7 @@ async function getConfig() {
 async function getLatestReading() {
   if (!supabase) return null;
   const { data, error } = await supabase
-    .from("sensor_logs")
+    .from("solarclean_sensor_logs")
     .select("*")
     .order("created_at", { ascending: false })
     .limit(1)
@@ -235,7 +235,7 @@ async function sendRealEmail({ to, subject, text, reason }) {
   }
 
   if (supabase) {
-    await supabase.from("email_logs").insert({
+    await supabase.from("solarclean_email_logs").insert({
       recipient_email: to || "unset",
       trigger_reason: reason,
       provider,
@@ -245,7 +245,7 @@ async function sendRealEmail({ to, subject, text, reason }) {
     });
     if (status === "SENT") {
       await supabase
-        .from("device_config")
+        .from("solarclean_device_config")
         .update({ last_email_sent_at: new Date().toISOString() })
         .eq("id", 1);
     }
@@ -319,17 +319,17 @@ app.get("/api/dashboard/summary", async (_req, res) => {
       getConfig(),
       getLatestReading(),
       supabase
-        .from("sensor_logs")
+        .from("solarclean_sensor_logs")
         .select("created_at,dust_pct,power_w,voltage_v,current_a,temperature_c")
         .order("created_at", { ascending: false })
         .limit(40),
-      supabase.from("cleaning_events").select("id", { count: "exact", head: true }),
-      supabase.from("email_logs").select("id", { count: "exact", head: true }),
+      supabase.from("solarclean_cleaning_events").select("id", { count: "exact", head: true }),
+      supabase.from("solarclean_email_logs").select("id", { count: "exact", head: true }),
       supabase
-        .from("device_commands")
+        .from("solarclean_device_commands")
         .select("id", { count: "exact", head: true })
         .eq("status", "PENDING"),
-      supabase.from("sensor_logs").select("id", { count: "exact", head: true })
+      supabase.from("solarclean_sensor_logs").select("id", { count: "exact", head: true })
     ]);
 
     const lastSeenMs = latest ? new Date(latest.created_at).getTime() : 0;
@@ -364,10 +364,10 @@ app.get("/api/logs", async (req, res) => {
   const limit = Math.min(200, Math.max(10, Number(req.query.limit || 60)));
 
   try {
-    let table = "sensor_logs";
-    if (type === "cleaning") table = "cleaning_events";
-    else if (type === "email") table = "email_logs";
-    else if (type === "commands") table = "device_commands";
+    let table = "solarclean_sensor_logs";
+    if (type === "cleaning") table = "solarclean_cleaning_events";
+    else if (type === "email") table = "solarclean_email_logs";
+    else if (type === "commands") table = "solarclean_device_commands";
 
     const { data, error } = await supabase
       .from(table)
@@ -385,7 +385,7 @@ app.get("/api/export/csv", async (_req, res) => {
   if (!requireSupabase(res)) return;
   try {
     const { data, error } = await supabase
-      .from("sensor_logs")
+      .from("solarclean_sensor_logs")
       .select("*")
       .order("created_at", { ascending: false })
       .limit(1000);
@@ -435,7 +435,7 @@ app.put("/api/config", requireAdminPinIfSet, async (req, res) => {
     };
 
     const { data, error } = await supabase
-      .from("device_config")
+      .from("solarclean_device_config")
       .upsert({ id: 1, ...update })
       .select()
       .single();
@@ -474,7 +474,7 @@ app.post("/api/device/command", requireAdminPinIfSet, async (req, res) => {
   }
   try {
     const { data, error } = await supabase
-      .from("device_commands")
+      .from("solarclean_device_commands")
       .insert({
         device_id: String(req.body?.device_id || "ESP32-01").slice(0, 64),
         command: cmd,
@@ -521,7 +521,7 @@ app.post("/api/hardware/telemetry", requireDeviceKey, async (req, res) => {
       wifi_rssi: Number.isFinite(Number(b.wifi_rssi)) ? Math.round(Number(b.wifi_rssi)) : null
     };
 
-    const { error } = await supabase.from("sensor_logs").insert(row);
+    const { error } = await supabase.from("solarclean_sensor_logs").insert(row);
     if (error) throw error;
 
     const cfg = await getConfig();
@@ -577,7 +577,7 @@ app.post("/api/hardware/cleaning-event", requireDeviceKey, async (req, res) => {
         ? b.status
         : "COMPLETED"
     };
-    const { error } = await supabase.from("cleaning_events").insert(row);
+    const { error } = await supabase.from("solarclean_cleaning_events").insert(row);
     if (error) throw error;
 
     const cfg = await getConfig();
@@ -602,7 +602,7 @@ app.get("/api/hardware/commands", requireDeviceKey, async (req, res) => {
   const deviceId = String(req.query.device_id || "ESP32-01");
   try {
     const { data, error } = await supabase
-      .from("device_commands")
+      .from("solarclean_device_commands")
       .select("id, command, created_at, note")
       .eq("device_id", deviceId)
       .eq("status", "PENDING")
@@ -621,7 +621,7 @@ app.post("/api/hardware/commands/:id/ack", requireDeviceKey, async (req, res) =>
   const status = req.body?.status === "FAILED" ? "FAILED" : "ACKED";
   try {
     const { error } = await supabase
-      .from("device_commands")
+      .from("solarclean_device_commands")
       .update({ status, acked_at: new Date().toISOString() })
       .eq("id", id);
     if (error) throw error;
