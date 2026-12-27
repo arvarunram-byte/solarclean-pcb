@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f59e0b" />
+  <title>SolarClean PCB — Live Hardware Dashboard</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='21' r='9' fill='%23f59e0b'/%3E%3Cpath d='M10 36h44l-5 18H15L10 36z' fill='%230284c7' stroke='%23f8fafc' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="26" height="26">
+            <circle cx="20" cy="11" r="6" fill="#f59e0b"/>
+            <path d="M5 21h30l-4 13H9L5 21z" fill="#0284c7" stroke="#f8fafc" stroke-width="2"/>
+            <path d="M14 21l-1.5 13M26 21l1.5 13M7 27.5h26" stroke="#bae6fd" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">SolarClean PCB</div>
+          <div class="brand-sub">Live Production System</div>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Main Navigation">
+        <button class="nav-item active" data-tab="dashboard" type="button">
+          <span class="nav-icon" data-icon="dashboard"></span>
+          <span>Live Monitor</span>
+        </button>
+        <button class="nav-item" data-tab="email" type="button">
+          <span class="nav-icon" data-icon="mail"></span>
+          <span>Email &amp; Alerts</span>
+          <span class="nav-badge" id="navEmailBadge">OFF</span>
+        </button>
+        <button class="nav-item" data-tab="database" type="button">
+          <span class="nav-icon" data-icon="database"></span>
+          <span>Supabase DB</span>
+          <span class="nav-badge" id="navDbCount">0</span>
+        </button>
+        <button class="nav-item" data-tab="hardware" type="button">
+          <span class="nav-icon" data-icon="cpu"></span>
+          <span>KiCad &amp; ESP32</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="conn-box">
+          <div class="conn-row"><span class="dot dot-gray" id="sideDbDot"></span><span id="sideDbText">DB: Checking...</span></div>
+          <div class="conn-row"><span class="dot dot-gray" id="sideHwDot"></span><span id="sideHwText">ESP32: Offline</span></div>
+          <div class="conn-row"><span class="dot dot-gray" id="sideMailDot"></span><span id="sideMailText">Email: Checking...</span></div>
+        </div>
+        <button class="btn-ghost-full" id="themeToggleDesktop" type="button">
+          <span data-icon="moon"></span>
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="mobile-brand">SolarClean</span>
+          <div>
+            <h1 class="page-title" id="pageTitle">Live Monitor</h1>
+            <p class="page-subtitle" id="pageSubtitle">Real-time ESP32 telemetry • Zero simulated data</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="pill" id="topHwPill">
+            <span class="dot dot-gray" id="topHwDot"></span>
+            <span id="topHwText">Waiting for ESP32</span>
+          </span>
+          <button class="icon-btn mobile-only" id="themeToggleMobile" type="button" aria-label="Toggle theme">
+            <span data-icon="moon"></span>
+          </button>
+          <button class="icon-btn" id="btnRefreshNow" type="button" aria-label="Refresh now" title="Refresh from Supabase">
+            <span data-icon="refresh"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Honest System Connection Banner -->
+        <div class="system-banner" id="systemBanner" hidden></div>
+
+        <!-- ===================== TAB 1: LIVE MONITOR ===================== -->
+        <section class="tab-panel active" id="tab-dashboard">
+          <!-- Hero Card -->
+          <div class="hero-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Solar Panel Real-Time State</h2>
+                  <p class="card-desc" id="lastSeenText">No hardware telemetry received yet</p>
+                </div>
+                <span class="status-chip chip-offline" id="panelStateChip">NO SIGNAL</span>
+              </div>
+
+              <div class="solar-stage">
+                <svg viewBox="0 0 640 240" class="solar-svg" role="img" aria-label="Real-time solar panel status">
+                  <defs>
+                    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#1e40af"/>
+                      <stop offset="55%" stop-color="#0369a1"/>
+                      <stop offset="100%" stop-color="#0c4a6e"/>
+                    </linearGradient>
+                    <clipPath id="pClip"><rect x="64" y="34" width="512" height="162" rx="6"/></clipPath>
+                  </defs>
+                  <rect width="640" height="240" rx="12" fill="rgba(2,132,199,0.08)"/>
+                  <rect x="52" y="24" width="536" height="182" rx="10" fill="#64748b" stroke="#334155" stroke-width="2"/>
+                  <rect x="64" y="34" width="512" height="162" rx="6" fill="url(#glass)"/>
+                  <g id="solarCells" clip-path="url(#pClip)"></g>
+                  <rect id="dustOverlay" x="64" y="34" width="512" height="162" fill="#92400e" opacity="0" clip-path="url(#pClip)"/>
+                  <g id="rainLayer" clip-path="url(#pClip)" opacity="0"></g>
+                  <g id="wiperBar" transform="translate(64, 0)">
+                    <rect x="-5" y="26" width="12" height="178" rx="3" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+                    <rect x="6" y="36" width="3" height="158" fill="#38bdf8"/>
+                  </g>
+                  <rect x="76" y="46" width="150" height="26" rx="13" fill="#0f172a" opacity="0.78"/>
+                  <text x="151" y="63" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" id="svgDustHud">Dust: --</text>
+                  <rect x="404" y="160" width="160" height="26" rx="13" fill="#0f172a" opacity="0.78"/>
+                  <text x="484" y="177" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700" id="svgPowerHud">Power: -- • -- V</text>
+                </svg>
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btnCmdClean" type="button">
+                  <span data-icon="wiper"></span>
+                  <span>Send CLEAN_NOW to ESP32</span>
+                </button>
+                <button class="btn btn-outline" id="btnCmdStop" type="button">Stop Wiper</button>
+                <button class="btn btn-outline" id="btnCmdPing" type="button">Ping Device</button>
+              </div>
+              <p class="hint-text">Commands are queued in Supabase <code>device_commands</code> and picked up by your real ESP32 over HTTPS.</p>
+            </div>
+
+            <!-- Live Hardware Controls & Threshold -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Hardware Control Settings</h2>
+                  <p class="card-desc">Saved directly in Supabase <code>device_config</code></p>
+                </div>
+                <span class="tag" id="autoModeTag">--</span>
+              </div>
+
+              <div class="form-stack">
+                <div class="field">
+                  <label for="cfgDeviceName">Device Name</label>
+                  <input type="text" id="cfgDeviceName" placeholder="SolarClean-ESP32-01" />
+                </div>
+                <div class="field">
+                  <label for="cfgThreshold">Auto-Clean Dust Threshold (%)</label>
+                  <input type="number" id="cfgThreshold" min="15" max="95" step="1" value="60" />
+                </div>
+                <label class="switch-row">
+                  <div>
+                    <div class="switch-title">Automatic Dust Cleaning</div>
+                    <div class="switch-sub">ESP32 sweeps wiper automatically when dust crosses threshold</div>
+                  </div>
+                  <input type="checkbox" id="cfgAutoClean" />
+                </label>
+                <div class="field" id="adminPinWrap" hidden>
+                  <label for="adminPinInput">Admin PIN (required by server)</label>
+                  <input type="password" id="adminPinInput" placeholder="Enter ADMIN_PIN" />
+                </div>
+                <button class="btn btn-secondary" id="btnSaveQuickConfig" type="button">Save to Supabase</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 Real Sensor Metric Cards -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-top"><span class="metric-label">Dust Density</span><span class="metric-icon bg-amber" data-icon="dust"></span></div>
+              <div class="metric-value" id="mDust">--</div>
+              <div class="metric-sub" id="mDustSub">Waiting for GP2Y1010</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-top"><span class="metric-label">Solar Power</span><span class="metric-icon bg-blue" data-icon="zap"></span></div>
+              <div class="metric-value" id="mPower">--</div>
+              <div class="metric-sub">INA219 real power</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-top"><span class="metric-label">Voltage</span><span class="metric-icon bg-green" data-icon="gauge"></span></div>
+              <div class="metric-value" id="mVoltage">--</div>
+              <div class="metric-sub">Bus voltage (V)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-top"><span class="metric-label">Current</span><span class="metric-icon bg-purple" data-icon="activity"></span></div>
+              <div class="metric-value" id="mCurrent">--</div>
+              <div class="metric-sub">Solar current (A)</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-top"><span class="metric-label">Temperature</span><span class="metric-icon bg-red" data-icon="temp"></span></div>
+              <div class="metric-value" id="mTemp">--</div>
+              <div class="metric-sub" id="mHum">Humidity: --</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-top"><span class="metric-label">Wiper Cycles</span><span class="metric-icon bg-teal" data-icon="wiper"></span></div>
+              <div class="metric-value" id="mCycles">--</div>
+              <div class="metric-sub" id="mRain">Rain: --</div>
+            </div>
+          </div>
+
+          <!-- Real Chart + Hardware Status -->
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Live Telemetry History</h2>
+                  <p class="card-desc">Plotted strictly from real Supabase <code>sensor_logs</code></p>
+                </div>
+                <div class="legend-inline">
+                  <span><i class="sw sw-amber"></i>Dust %</span>
+                  <span><i class="sw sw-blue"></i>Power (W)</span>
+                </div>
+              </div>
+              <canvas id="trendChart" height="220"></canvas>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">System Health &amp; Stats</h2>
+                  <p class="card-desc">Auto-refreshes every 5 seconds</p>
+                </div>
+                <span class="tag" id="lastRefreshTag">--</span>
+              </div>
+              <div class="kv-list">
+                <div class="kv-row"><span>Supabase Database</span><strong id="stDb">--</strong></div>
+                <div class="kv-row"><span>Email Delivery Provider</span><strong id="stEmailProv">--</strong></div>
+                <div class="kv-row"><span>Total Sensor Readings</span><strong id="stReadings">0</strong></div>
+                <div class="kv-row"><span>Total Cleaning Events</span><strong id="stCleans">0</strong></div>
+                <div class="kv-row"><span>Total Emails Logged</span><strong id="stEmails">0</strong></div>
+                <div class="kv-row"><span>Pending ESP32 Commands</span><strong id="stPending">0</strong></div>
+                <div class="kv-row"><span>Wi-Fi Signal (RSSI)</span><strong id="stRssi">--</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== TAB 2: EMAIL & ALERTS ===================== -->
+        <section class="tab-panel" id="tab-email">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Continuous Email Scheduler</h2>
+                  <p class="card-desc">Server-side real email alerts running continuously on Render</p>
+                </div>
+                <span class="status-chip chip-offline" id="emailProvChip">CHECKING</span>
+              </div>
+
+              <div class="form-stack">
+                <div class="field">
+                  <label for="emRecipient">Recipient Email Address</label>
+                  <input type="email" id="emRecipient" placeholder="your_email@gmail.com" />
+                </div>
+                <div class="field">
+                  <label for="emInterval">Continuous Interval</label>
+                  <select id="emInterval">
+                    <option value="60">Every 1 minute</option>
+                    <option value="300" selected>Every 5 minutes</option>
+                    <option value="900">Every 15 minutes</option>
+                    <option value="1800">Every 30 minutes</option>
+                    <option value="3600">Every 1 hour</option>
+                  </select>
+                </div>
+                <label class="check-row"><input type="checkbox" id="emEnabled" /> <b>Enable Continuous Email Alerts</b></label>
+                <label class="check-row"><input type="checkbox" id="emPeriodic" checked /> <span>Periodic scheduled live solar reports</span></label>
+                <label class="check-row"><input type="checkbox" id="emHighDust" checked /> <span>Instant alert when Dust crosses threshold</span></label>
+                <label class="check-row"><input type="checkbox" id="emCleanDone" checked /> <span>Confirmation when wiper cleaning completes</span></label>
+                <label class="check-row"><input type="checkbox" id="emRain" checked /> <span>Rain detection safety pause alert</span></label>
+                <div class="btn-row">
+                  <button class="btn btn-primary" id="btnSaveEmailCfg" type="button">Save Email Settings</button>
+                  <button class="btn btn-secondary" id="btnSendTestEmail" type="button">Send Test Email Now</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Render Email Provider Setup</h2>
+                  <p class="card-desc">Zero fake/simulated emails — real delivery only</p>
+                </div>
+              </div>
+              <div class="info-box">
+                <p><b>Recommended for Render Free Tier (HTTPS — never blocked):</b></p>
+                <ol>
+                  <li>Sign up free at <b>resend.com</b> (or <b>brevo.com</b>).</li>
+                  <li>Create an API key and set these Environment Variables in <b>Render Dashboard</b>:</li>
+                </ol>
+                <pre class="code-block small">RESEND_API_KEY=re_xxxxxxxxxxxx
+EMAIL_FROM=SolarClean &lt;onboarding@resend.dev&gt;
+ALERT_TO_DEFAULT=your_email@gmail.com</pre>
+                <p class="hint-text">Also supports <code>BREVO_API_KEY</code> (HTTPS) or <code>SMTP_USER</code> + <code>SMTP_PASS</code> (Gmail App Password, local/paid Render).</p>
+              </div>
+              <div class="kv-list" style="margin-top:12px;">
+                <div class="kv-row"><span>Last Email Sent At</span><strong id="emLastSent">Never</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Real Email Delivery Log (<code>email_logs</code>)</h2>
+                <p class="card-desc">Fetched live from Supabase PostgreSQL</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btnReloadEmailLogs" type="button">Refresh Logs</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Time</th><th>Recipient</th><th>Trigger</th><th>Provider</th><th>Subject</th><th>Status</th><th>Error</th></tr>
+                </thead>
+                <tbody id="emailLogBody"><tr><td colspan="7" class="empty-cell">No email logs yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== TAB 3: SUPABASE DATABASE ===================== -->
+        <section class="tab-panel" id="tab-database">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Supabase PostgreSQL Explorer</h2>
+                <p class="card-desc">Live real database rows — zero mock records</p>
+              </div>
+              <div class="toolbar">
+                <a class="btn btn-primary btn-sm" href="/api/export/csv" download>Export Real CSV</a>
+                <button class="btn btn-outline btn-sm" id="btnRefreshDb" type="button">Refresh</button>
+              </div>
+            </div>
+
+            <div class="pill-tabs" id="dbTabs">
+              <button class="pill-tab active" data-db="sensor" type="button">sensor_logs</button>
+              <button class="pill-tab" data-db="cleaning" type="button">cleaning_events</button>
+              <button class="pill-tab" data-db="email" type="button">email_logs</button>
+              <button class="pill-tab" data-db="commands" type="button">device_commands</button>
+            </div>
+
+            <div class="table-wrap" style="margin-top:12px;">
+              <table class="data-table">
+                <thead id="dbTableHead"></thead>
+                <tbody id="dbTableBody"><tr><td class="empty-cell">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== TAB 4: KiCad 9/10 & ESP32 ===================== -->
+        <section class="tab-panel" id="tab-hardware">
+          <div class="two-col-grid">
+            <div class="card">
+              <h2 class="card-title">KiCad 9 / 10 Project Files</h2>
+              <p class="card-desc">Complete 100mm × 80mm 2-layer FR-4 PCB inside <code>kicad/</code></p>
+              <ul class="file-list">
+                <li><code>kicad/SolarClean_PCB.kicad_pro</code> — Project &amp; Power/Signal net classes</li>
+                <li><code>kicad/SolarClean_PCB.kicad_sch</code> — Full Schematic (embedded symbols!)</li>
+                <li><code>kicad/SolarClean_PCB.kicad_pcb</code> — 2-layer PCB + tracks + GND zone</li>
+                <li><code>kicad/SolarClean_BOM.csv</code> — Full BOM (Robu/JLCPCB ready)</li>
+                <li><code>kicad/NETLIST_AND_WIRING.md</code> — Complete pin &amp; net reference</li>
+                <li><code>kicad/KICAD_GERBER_GUIDE.md</code> — DRC, 3D Viewer &amp; Gerber export</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">ESP32 Live Hardware API Contract</h2>
+              <p class="card-desc">Exact HTTPS endpoints called by <code>solar_cleaner_esp32.ino</code></p>
+              <pre class="code-block small">POST /api/hardware/telemetry
+Header: x-device-key: &lt;DEVICE_API_KEY&gt;
+Body:
+{
+  "device_id": "ESP32-01",
+  "dust_pct": 42.5,
+  "voltage_v": 17.8,
+  "current_a": 2.15,
+  "power_w": 38.3,
+  "temperature_c": 34.2,
+  "humidity_pct": 52,
+  "rain_detected": false,
+  "wiper_cycles": 3,
+  "wiper_state": "IDLE",
+  "wifi_rssi": -62
+}</pre>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">ESP32 Pin Map (Matches KiCad 9/10 PCB 1:1)</h2>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>ESP32 Pin</th><th>Module / Net</th><th>Direction</th><th>Safety Note</th></tr></thead>
+                <tbody>
+                  <tr><td><code>GPIO34</code></td><td>GP2Y1010 Dust Vo (<code>DUST_ADC</code>)</td><td>ADC Input</td><td>Use R1=10k / R2=20k divider (3.3V safe!)</td></tr>
+                  <tr><td><code>GPIO25</code></td><td>GP2Y1010 IR LED (<code>DUST_LED_CTRL</code>)</td><td>Output</td><td>Via R6=150Ω (Active-LOW 280µs pulse)</td></tr>
+                  <tr><td><code>GPIO21</code></td><td>INA219 SDA (<code>I2C_SDA</code>)</td><td>I2C Data</td><td>4.7kΩ pull-up R4 to 3.3V</td></tr>
+                  <tr><td><code>GPIO22</code></td><td>INA219 SCL (<code>I2C_SCL</code>)</td><td>I2C Clock</td><td>4.7kΩ pull-up R5 to 3.3V</td></tr>
+                  <tr><td><code>GPIO4</code></td><td>DHT22 Data (<code>DHT_DATA</code>)</td><td>1-Wire</td><td>10kΩ pull-up R3 to 3.3V</td></tr>
+                  <tr><td><code>GPIO32</code></td><td>Rain LM393 DO (<code>RAIN_DO</code>)</td><td>Digital In</td><td>LOW when wet → pauses wiper</td></tr>
+                  <tr><td><code>GPIO18</code></td><td>Limit Switch S1 (<code>LIMIT_S1</code>)</td><td>INPUT_PULLUP</td><td>Left Home stop</td></tr>
+                  <tr><td><code>GPIO19</code></td><td>Limit Switch S2 (<code>LIMIT_S2</code>)</td><td>INPUT_PULLUP</td><td>Right End reverse stop</td></tr>
+                  <tr><td><code>GPIO26</code></td><td>L298N IN1 (<code>MOTOR_IN1</code>)</td><td>Output</td><td>Forward sweep (S1 → S2)</td></tr>
+                  <tr><td><code>GPIO27</code></td><td>L298N IN2 (<code>MOTOR_IN2</code>)</td><td>Output</td><td>Return sweep (S2 → S1)</td></tr>
+                  <tr><td><code>GPIO14</code></td><td>L298N ENA (<code>MOTOR_ENA</code>)</td><td>PWM</td><td>Motor speed soft-start</td></tr>
+                  <tr><td><code>GPIO23</code></td><td>LED1 Green (<code>LED_CLEAN_CTRL</code>)</td><td>Output</td><td>220Ω resistor R7</td></tr>
+                  <tr><td><code>GPIO5</code></td><td>LED2 Amber (<code>LED_DUST_CTRL</code>)</td><td>Output</td><td>220Ω resistor R8</td></tr>
+                  <tr><td><code>GPIO13</code></td><td>Buzzer 5V (<code>BUZZER_SIG</code>)</td><td>Output</td><td>Audible warning before motion</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button class="bottom-item active" data-tab="dashboard" type="button"><span data-icon="dashboard"></span><span>Live</span></button>
+      <button class="bottom-item" data-tab="email" type="button"><span data-icon="mail"></span><span>Alerts</span></button>
+      <button class="bottom-item" data-tab="database" type="button"><span data-icon="database"></span><span>DB</span></button>
+      <button class="bottom-item" data-tab="hardware" type="button"><span data-icon="cpu"></span><span>KiCad</span></button>
+    </nav>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
