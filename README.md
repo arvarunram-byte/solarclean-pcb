@@ -9,6 +9,11 @@
 
 ---
 
+- **Live Website (Phone + Laptop):** https://arvarunram-byte.github.io/solarclean-pcb/
+- **Project Memory & Locked Decisions (Titles, Novelty, Patent Plan, BOM & Roadmap):** [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md)
+- **KiCad 9/10 Project ZIP:** https://arvarunram-byte.github.io/solarclean-pcb/SolarClean_PCB_KiCad9.zip
+- **BOM PDF (REV 2.0 — 71.4% SMD / 28.6% THT):** https://arvarunram-byte.github.io/solarclean-pcb/SolarClean_PCB_BOM_REV2.pdf
+
 ## 📁 Project Structure
 ```text
 solar-pcb-cleaner/
