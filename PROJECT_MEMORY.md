@@ -87,7 +87,12 @@
 
 ---
 
-## 6. Pending Next Upgrades (On Request)
+## 6. Confirmed Additional Features (Updated 2026-12-30)
+1. **Dual Cleaning Mechanism:** Two-stage dual-edge cleaning assembly combining a replaceable **soft microfiber strip** (gently traps fine dry dust/pollen) and a heat-resistant **flexible silicone blade** (clears heavier grit and morning dew cleanly, streak-free and waterless).
+2. **Intelligent Dust Accumulation Detection:** Smart sensing combining optical dust readings with power/sunlight trend checks and persistence verification so cleaning occurs only during genuine dust accumulation (avoiding wasted cycles during clouds, evening, or brief shadows).
+3. **Safe Motor Control — Object Detection, Home-Park & Shutdown:** If any foreign object (stone, twig, leaf, debris) falls onto the wiper/rail, continuous wiping is **strictly prevented** to avoid scratching the solar glass. The controller detects the abnormal current spike/timeout, immediately stops forward travel, **reverses the wiper safely back to its starting (home) position (`S1`)**, **shuts down the motor (safe lockout)**, sounds the warning buzzer/LED, logs the fault in Supabase, and sends an instant alert email.
+
+## 7. Pending Next Upgrades (On Request)
 - [ ] Add `BH1750` columns (`lux`, `soiling_ratio`, `clean_baseline`, `net_gain_wh`, `fault_code`) to Supabase & Edge Function
 - [ ] Upgrade live website UI with **4-Gate Status Card**, **Before/After % Recovery**, and **`E01–E05` Fault Diagnostics**
 - [ ] Update ESP32 firmware with `BH1750` + self-calibrating baseline + 4-Gate check + jam reverse-retry
